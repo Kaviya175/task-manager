@@ -4,12 +4,9 @@ name: Task Manager CI/CD
 on:
   push:
     branches:
-      - main
+      - dev
 
-  # Allow manual execution
-  workflow_dispatch:
-
-# Permissions required for GitHub Pages deployment
+ 
 permissions:
   contents: read
   pages: write

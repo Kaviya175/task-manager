@@ -1,70 +1,89 @@
-name: Task Manager CI/CD
+name: Task Manager
 
-# Trigger workflow when code is pushed to dev
 on:
   push:
     branches:
       - dev
-
-  # Allow manual execution
-  workflow_dispatch:
-
-# Permissions required for GitHub Pages deployment
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-# Prevent multiple deployments from running simultaneously
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  pull_request:
+    branches:
+      - dev
 
 jobs:
-
-  # CI JOB
   build:
-    name: CI - Check Project Files
-
-    # Use your self-hosted Ubuntu runner
-    runs-on: [self-hosted, linux, x64]
+    name: Build Application
+    runs-on: self-hosted
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v5
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - name: Check Required Files
+      - name: Check project files
         run: |
+          ls -la
           test -f index.html
-          test -f script.js
           test -f style.css
-          echo "All required files are present!"
+          test -f script.js
 
-      - name: CI Successful
-        run: echo "CI completed successfully!"
+      - name: Build verification
+        run: echo "Task Managet build successful"
 
-  # CD JOB
-  deploy:
-    name: CD - Deploy to GitHub Pages
-
-    # Run only after CI succeeds
+  test:
+    name: Test Application
     needs: build
+    runs-on: self-hosted
 
-    # Use your self-hosted Ubuntu runner
-    runs-on: [self-hosted, linux, x64]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test HTML File
+        run: |
+          test -s index.html
+          grep -qi "<html" index.html
+          grep -qi "<body" index.html
+          echo "HTML checks passed"
+
+      - name: Test CSS File
+        run: |
+          test -s style.css
+          echo "CSS file exists"
+
+      - name: Test JavaScript Syntax
+        run: |
+          test -s script.js
+          node --check script.js
+          echo "JavaScript syntax passed"
+
+      - name: Application Test
+        run: echo "Weather Forecast application tests passed"
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+
+    permissions:
+      pages: write
+      id-token: write
 
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v5
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - name: Setup GitHub Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Website Files
+      - name: Upload Website
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'

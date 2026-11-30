@@ -1,28 +1,33 @@
 name: Task Manager CI/CD
 
-# Trigger the workflow whenever code is pushed to main
+# Trigger workflow when code is pushed to dev
 on:
   push:
     branches:
       - dev
 
- 
+  # Allow manual execution
+  workflow_dispatch:
+
+# Permissions required for GitHub Pages deployment
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Avoid multiple deployments running simultaneously
+# Prevent multiple deployments from running simultaneously
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
 
-  # CI Stage
+  # CI JOB
   build:
     name: CI - Check Project Files
-    runs-on: ubuntu-latest
+
+    # Use your self-hosted Ubuntu runner
+    runs-on: [self-hosted, linux, x64]
 
     steps:
       - name: Checkout Repository
@@ -35,15 +40,18 @@ jobs:
           test -f style.css
           echo "All required files are present!"
 
-      - name: Validate HTML File
-        run: |
-          echo "HTML file found successfully"
+      - name: CI Successful
+        run: echo "CI completed successfully!"
 
-  # CD Stage
+  # CD JOB
   deploy:
     name: CD - Deploy to GitHub Pages
+
+    # Run only after CI succeeds
     needs: build
-    runs-on: ubuntu-latest
+
+    # Use your self-hosted Ubuntu runner
+    runs-on: [self-hosted, linux, x64]
 
     environment:
       name: github-pages
@@ -64,4 +72,3 @@ jobs:
       - name: Deploy Website
         id: deployment
         uses: actions/deploy-pages@v4
-

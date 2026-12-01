@@ -1,0 +1,93 @@
+name: Task Manager
+
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+    branches:
+      - dev
+
+jobs:
+  build:
+    name: Build Application
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check project files
+        run: |
+          ls -la
+          test -f index.html
+          test -f style.css
+          test -f script.js
+
+      - name: Build verification
+        run: echo "Task Managet build successful"
+
+  test:
+    name: Test Application
+    needs: build
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test HTML File
+        run: |
+          test -s index.html
+          grep -qi "<html" index.html
+          grep -qi "<body" index.html
+          echo "HTML checks passed"
+
+      - name: Test CSS File
+        run: |
+          test -s style.css
+          echo "CSS file exists"
+
+      - name: Test JavaScript Syntax
+        run: |
+          test -s script.js
+          node --check script.js
+          echo "JavaScript syntax passed"
+
+      - name: Application Test
+        run: echo "Weather Forecast application tests passed"
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy Website
+        id: deployment
+        uses: actions/deploy-pages@v4

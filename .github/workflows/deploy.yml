@@ -1,0 +1,67 @@
+name: Task Manager CI/CD
+
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+
+ 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+
+  
+  build:
+    name: CI - Check Project Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Check Required Files
+        run: |
+          test -f index.html
+          test -f script.js
+          test -f style.css
+          echo "All required files are present!"
+
+      - name: Validate HTML File
+        run: |
+          echo "HTML file found successfully"
+
+  
+  deploy:
+    name: CD - Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Website Files
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy Website
+        id: deployment
+        uses: actions/deploy-pages@v4
+

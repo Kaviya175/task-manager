@@ -19,14 +19,14 @@ Requires Node.js 20.19+ or 22.12+ and an AWS account with credentials configured
 npm run sandbox
 ```
 
-The Amplify Gen 2 sandbox provisions the development backend and writes `amplify_outputs.json`. Restart Vite after provisioning; the frontend then switches to Cognito sign-in and live cloud data. Keep the sandbox process running while developing.
+The Amplify Gen 2 sandbox provisions the backend and writes `amplify_outputs.json`. Restart Vite after provisioning; the frontend then switches to Cognito sign-in and live cloud data. The generated file contains public client configuration (not credentials) and must be committed with the app so a static hosting build can connect to this backend.
 
 ## Deploy using Amplify Hosting
 
-1. Push the repository to GitHub or another supported Git provider.
-2. In AWS Amplify, choose **Deploy an app** and connect the repository.
-3. Set the app root to `taskmanager-react` for this monorepo. The included `amplify.yml` configures the build from this root.
-4. Deploy a branch. Amplify builds and hosts the frontend and provisions its backend.
+1. Push the repository to GitLab or another supported Git provider.
+2. In AWS Amplify, connect the repository and choose the `taskmanager-react` app root.
+3. Use `npm ci` as the install command, `npm run build` as the build command, and `dist` as the output directory. Do not run `ampx pipeline-deploy` in the Gen 3 hosting build; this project already has a Gen 2 backend and that command requires Gen 2 app and branch identifiers.
+4. Commit the generated `amplify_outputs.json` alongside the frontend. It contains the public endpoint and client IDs the frontend needs to use the existing Cognito and AppSync backend.
 5. Open the hosted URL and create an account.
 
-The generated `amplify_outputs.json` is intentionally not committed; Amplify generates the production outputs for each deployed environment. Review AWS service pricing for your selected region before provisioning.
+If the backend changes, regenerate and commit `amplify_outputs.json` again. Review AWS service pricing for your selected region before provisioning.

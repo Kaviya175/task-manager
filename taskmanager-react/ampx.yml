@@ -1,0 +1,5 @@
+import { defineConfig } from '@aws-amplify/backend-cli'
+export default defineConfig({
+  backend: { directory: './amplify' },
+  frontend: { buildCommand: 'npm run build', devCommand: 'npm run dev -- --port 5173', url: 'http://localhost:5173' },
+})
